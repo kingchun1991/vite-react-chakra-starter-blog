@@ -14,6 +14,7 @@
     "ignoreUnknown": false,
     "includes": [
       "src/**/*",
+      "plugins/**/*",
       "*.config.ts",
       "!src/*.gen.ts",
       "!turbo",
@@ -77,6 +78,16 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["src/routes/**"],
+      "assist": {
+        "actions": {
+          "source": {
+            "useSortedKeys": "off"
+          }
+        }
+      }
+    },
     {
       "includes": ["src/lib/pages/**/index.tsx", "src/*.ts", "*.ts"],
       "linter": {

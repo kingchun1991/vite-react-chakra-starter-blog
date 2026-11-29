@@ -1,22 +1,38 @@
-import { Flex, Link, Text } from '@chakra-ui/react';
+import { Box, Container, Flex, HStack, Link, Text } from '@chakra-ui/react';
+import { LuGithub, LuRss } from 'react-icons/lu';
+
+import { siteConfig } from '@/site.config';
 
 export const Footer = () => (
-  <Flex
-    align="center"
-    alignSelf="flex-end"
-    as="footer"
-    justifyContent="center"
-    width="full"
-  >
-    <Text fontSize="xs">
-      {new Date().getFullYear()} -{' '}
-      <Link
-        href="https://agustinusnathaniel.com"
-        rel="noopener noreferrer"
-        target="_blank"
+  <Box as="footer" borderTopWidth="1px">
+    <Container maxWidth="5xl" paddingY="8">
+      <Flex
+        alignItems="center"
+        color="fg.muted"
+        direction={{ base: 'column', md: 'row' }}
+        fontSize="sm"
+        gap="4"
+        justifyContent="space-between"
       >
-        agustinusnathaniel.com
-      </Link>
-    </Text>
-  </Flex>
+        <Text>
+          © {new Date().getFullYear()} {siteConfig.author.name}. Built with
+          Vite, TanStack Start and Chakra UI.
+        </Text>
+        <HStack gap="4">
+          <Link _hover={{ color: 'teal.fg' }} color="fg.muted" href="/rss.xml">
+            <LuRss /> RSS
+          </Link>
+          <Link
+            _hover={{ color: 'teal.fg' }}
+            color="fg.muted"
+            href={siteConfig.repoUrl}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <LuGithub /> Source
+          </Link>
+        </HStack>
+      </Flex>
+    </Container>
+  </Box>
 );

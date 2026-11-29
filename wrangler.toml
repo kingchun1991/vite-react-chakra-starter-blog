@@ -1,4 +1,4 @@
-name = "vite-react-chakra-starter"
+name = "vite-react-chakra-starter-blog"
 pages_build_output_dir = "./dist/client"
 
 [vars]

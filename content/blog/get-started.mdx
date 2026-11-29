@@ -1,0 +1,93 @@
+---
+title: 'Get Started with Vite, TanStack Start, Chakra UI and MDX'
+publishedAt: '2021-10-26'
+modifiedAt: '2026-11-29'
+summary: 'Set up the blog template, write your first MDX post and learn where everything lives.'
+categories: ['Beginners Guide']
+author: 'Frank O'
+tags: ['Vite', 'Chakra UI', 'TypeScript', 'MDX']
+draft: false
+---
+
+This blog template is built with [Vite](https://vite.dev), [TanStack Start](https://tanstack.com/start), [Chakra UI](https://chakra-ui.com), TypeScript and [MDX](https://mdxjs.com). Every page is prerendered to static HTML at build time, so the site runs on any static host: Cloudflare Pages, Netlify, Vercel or a plain file server.
+
+It is based on [vite-react-chakra-starter](https://github.com/agustinusnathaniel/vite-react-chakra-starter) by [sozonome](https://github.com/sozonome), with the blog features of [nextjs-chakra-starter-blog](https://github.com/kingchun1991/nextjs-chakra-starter-blog).
+
+<TableOfContents>
+
+- [Features](#features)
+- [Run it locally](#run-it-locally)
+- [Write a post](#write-a-post)
+- [Frontmatter reference](#frontmatter-reference)
+- [Where things live](#where-things-live)
+
+</TableOfContents>
+
+# Features
+
+1. 📚 MDX posts with [basic Markdown](/blog/basic-markdown-components), [GFM tables](/blog/table-support-guide) and [custom components](/blog/custom-components)
+2. 🔍 Search across every post (press <kbd>Ctrl</kbd> + <kbd>K</kbd>)
+3. 🏷️ Tags, pagination, reading time and previous/next links
+4. 📰 RSS feed at `/rss.xml` and a sitemap at `/sitemap.xml`
+5. 🤖 SEO: canonical links, Open Graph and Twitter cards, generated cover images
+6. 🌗 Light and dark mode
+7. 💬 Optional comments with [giscus](https://giscus.app)
+
+# Run it locally
+
+1. [Create a repository from this template](https://github.com/kingchun1991/vite-react-chakra-starter-blog/generate)
+2. `pnpm install`
+3. `pnpm dev`, then open http://localhost:5173
+
+Edit `src/site.config.ts` first: the site title, description, production URL, author and navigation all come from there.
+
+# Write a post
+
+Add a file to `content/blog/`. The file name becomes the URL, so `content/blog/hello-world.mdx` is served at `/blog/hello-world`:
+
+```mdx
+---
+title: 'Hello world'
+summary: 'One sentence shown in post lists, search results and link previews.'
+publishedAt: '2026-01-31'
+tags: ['Notes']
+---
+
+Write **Markdown** here, and use components such as <Alert status="info" title="Tip" /> without importing them.
+```
+
+The dev server picks up new posts right away. Set `draft: true` to keep a post out of the production build while you work on it; drafts still show up in `pnpm dev`.
+
+# Frontmatter reference
+
+| Field         | Required | Description                                              |
+| ------------- | :------: | -------------------------------------------------------- |
+| `title`       |   Yes    | Post title                                               |
+| `summary`     |   Yes    | Short description for lists, search, RSS and SEO         |
+| `publishedAt` |   Yes    | Publication date, e.g. `2026-01-31`                      |
+| `modifiedAt`  |    No    | Date of the last significant update                      |
+| `tags`        |    No    | List of tags; each gets a page under `/tags`             |
+| `categories`  |    No    | Shown above the post title                               |
+| `author`      |    No    | Defaults to the author in `src/site.config.ts`           |
+| `image`       |    No    | Cover image (a path under `public/` or a URL)            |
+| `draft`       |    No    | `true` hides the post from production builds             |
+
+The build stops with a clear message when a required field is missing or a date is invalid.
+
+# Where things live
+
+```text
+content/
+  blog/*.mdx            Blog posts
+  about/_index.mdx      The About page
+plugins/
+  blog-content.ts       Compiles MDX and extracts frontmatter at build time
+src/
+  site.config.ts        Site title, URL, author, navigation, comments
+  routes/               Pages and their URLs (TanStack Router file routes)
+  lib/content/          Post lists, tags and the search index
+  lib/components/mdx/   Components available inside MDX
+  lib/components/blog/  Post cards, tags, search, share buttons
+```
+
+Ready to publish? Continue with [Deploy to Cloudflare Pages](/blog/deploy-to-cloudflare-pages).

@@ -1,30 +1,53 @@
-# Vite React Chakra Starter
+# Vite React Chakra Starter Blog
 
-<img src="https://og.sznm.dev/api/generate?heading=vite-react-chakra-starter&text=React+vite+template+with+Chakra-UI+and+TypeScript+setup.&template=color&center=true&height=330" />
+A blog template built with **Vite**, **TanStack Start**, **Chakra UI v3**, **TypeScript** and **MDX**. It brings the blog features of [nextjs-chakra-starter-blog](https://github.com/kingchun1991/nextjs-chakra-starter-blog) to [vite-react-chakra-starter](https://github.com/agustinusnathaniel/vite-react-chakra-starter): every page is prerendered to static HTML at build time, so `dist/client` can be deployed to Cloudflare Pages, Netlify, Vercel or any static host, with no server.
 
-A production-ready starter template for building React applications with Vite, TypeScript, Chakra UI v3, and TanStack Router. This template provides a modern development setup with file-based routing, state management, and comprehensive tooling.
+## Features
 
-[**Live Demo**](https://vite-react-chakra-starter.sznm.dev/)
+- 📝 **MDX posts** in `content/blog/*.mdx`, with frontmatter validated at build time
+- 🧩 **Components in MDX** without imports: `Alert`, `TableOfContents`, `EnhancedTable`, `Timeline`, `ProductCard`, `RepoCard`
+- 🎨 **Markdown styling** with Chakra UI: GFM tables, task lists, footnotes, syntax-highlighted code with a copy button, Mermaid diagrams, GitHub-style `> [!NOTE]` callouts, heading anchors
+- 🏷️ **Blog pages**: paginated list (`/blog`, `/blog/page/2`), tag pages (`/tags/<tag>`), reading time, previous/next post
+- 🔍 **Search** across all posts (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>); the index is a separate chunk loaded on first use
+- 📰 **RSS** (`/rss.xml`) and **sitemap** (`/sitemap.xml`) generated at build time
+- 🤖 **SEO**: canonical links, Open Graph/Twitter tags and generated cover images per page
+- 💬 **Comments** with [giscus](https://giscus.app) (optional)
+- ⚡ **Code splitting**: post lists only ship frontmatter; each post body is its own chunk
+- 🌗 Light/dark mode, responsive layout
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/import/git?s=https://github.com/agustinusnathaniel/vite-react-chakra-starter) [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/agustinusnathaniel/vite-react-chakra-starter)
+## Writing posts
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/agustinusnathaniel/vite-react-chakra-starter)
+Create `content/blog/<slug>.mdx`; it is served at `/blog/<slug>`:
 
-## Purpose and Scope
+```mdx
+---
+title: 'Hello world'
+summary: 'Shown in post lists, search results, RSS and link previews.'
+publishedAt: '2026-01-31'
+modifiedAt: '2026-02-02' # optional
+tags: ['Notes'] # optional, each gets a /tags page
+categories: ['Guides'] # optional
+author: 'Frank O' # optional, defaults to siteConfig.author
+image: '/images/cover.png' # optional, otherwise a cover is generated
+draft: false # optional, drafts only show in `pnpm dev`
+---
 
-This template solves the problem of quickly bootstrapping a new React application with:
-- Modern build tooling (Vite with Rolldown)
-- Type-safe routing (TanStack Router)
-- Component library (Chakra UI v3)
-- Development tooling (Biome, Vitest, TypeScript)
-- PWA capabilities (optional, disabled by default)
+Markdown and JSX, e.g. <Alert status="info" title="Heads up">Text</Alert>
+```
 
-**What this template does not provide:**
-- Backend API integration patterns
-- Authentication/authorization flows
-- Database or data persistence layer
-- Complex state management (beyond React Query)
-- Deployment pipelines (only configuration files)
+The About page lives in `content/about/_index.mdx`. Site-wide settings (title, description, production URL, author, navigation, posts per page, giscus) are in [`src/site.config.ts`](src/site.config.ts).
+
+### How content is built
+
+[`plugins/blog-content.ts`](plugins/blog-content.ts) is a small Vite plugin around `@mdx-js/rollup`:
+
+| Import | Result | Used by |
+|--------|--------|---------|
+| `post.mdx` | compiled React component | the post page (lazy, one chunk per post) |
+| `post.mdx?meta` | validated frontmatter + reading time | post lists, tags, RSS, sitemap |
+| `post.mdx?search` | plain text of the post | the search dialog (lazy) |
+
+`src/lib/content/posts.ts` reads them with `import.meta.glob`, so new files are picked up and edits hot-reload in dev.
 
 ## Tech Stack
 
@@ -35,6 +58,7 @@ This template solves the problem of quickly bootstrapping a new React applicatio
 | Language | TypeScript | 5.9.3 | Type safety |
 | Routing | TanStack Router | 1.139.12 | File-based routing with type safety |
 | UI Library | Chakra UI | 3.30.0 | Component system |
+| Content | MDX (`@mdx-js/rollup`) | 3.1 | Blog posts compiled at build time |
 | State Management | TanStack Query | 5.90.11 | Server state management |
 | Testing | Vitest | 4.0.14 | Unit and integration testing |
 | Linting/Formatting | Biome | 2.3.2 | Code quality and formatting |
@@ -88,35 +112,34 @@ graph TB
 ## Repository Structure
 
 ```
-vite-react-chakra-starter/
+vite-react-chakra-starter-blog/
+├── content/
+│   ├── blog/*.mdx               # Blog posts (file name = URL slug)
+│   └── about/_index.mdx         # About page
+├── plugins/
+│   ├── blog-content.ts          # MDX compile + ?meta/?search modules
+│   └── remark-github-alerts.ts  # `> [!NOTE]` blockquotes → <Alert>
+├── public/                      # Static assets, _headers, 404.html, robots.txt
 ├── src/
-│   ├── router.tsx                 # Application entry point (createRouter/getRouter)
-│   ├── routes/                    # TanStack Router route definitions
-│   │   ├── __root.tsx             # Document shell (html/head/body) with meta tags
-│   │   └── index.tsx              # Home page route
-│   ├── routeTree.gen.ts           # Auto-generated route tree (DO NOT EDIT)
-│   └── lib/                       # Application code
-│       ├── components/            # Reusable UI components
-│       │   └── ui/                # Base UI components (button, color-mode, provider)
-│       ├── layout/                # Layout components
-│       │   ├── index.tsx          # Main layout wrapper
-│       │   └── components/        # Header, Footer
-│       ├── pages/               # Page-level components
-│       │   ├── home/            # Home page and its components
-│       │   └── 404/             # 404 error page
-│       ├── services/            # Services and shared constants
-│       │   └── constants.ts     # Query client instance
-│       ├── styles/              # Theme configuration
-│       │   └── theme/           # Chakra UI theme setup
-│       └── utils/               # Utility functions
-│           ├── sample.ts        # Example utility
-│           └── sample.test.ts   # Example test
-├── public/                      # Static assets
-├── vite.config.ts               # Vite configuration
-├── vitest.config.ts             # Test configuration
-├── tsconfig.json                # TypeScript configuration
-├── biome.json                   # Linting and formatting rules
-└── package.json                 # Dependencies and scripts
+│   ├── site.config.ts           # Site title, URL, author, navigation, giscus
+│   ├── router.tsx               # Router factory (getRouter)
+│   ├── routes/                  # File routes: /, /blog, /blog/$slug,
+│   │                            # /blog/page/$page, /tags, /tags/$tag,
+│   │                            # /about, /rss.xml, /sitemap.xml
+│   ├── routeTree.gen.ts         # Auto-generated route tree (DO NOT EDIT)
+│   └── lib/
+│       ├── content/             # Post lists, tags, search index, About page
+│       ├── components/
+│       │   ├── blog/            # Post cards, tag list, pagination, search, share, giscus
+│       │   ├── mdx/             # Prose styles and components available in MDX
+│       │   └── ui/              # Chakra UI snippets (button, color-mode, provider)
+│       ├── layout/              # Layout, Header, Footer
+│       ├── pages/               # Page components (home, blog-list, blog-post, tags, about, 404)
+│       ├── services/            # Query client
+│       ├── styles/theme/        # Chakra UI theme
+│       └── utils/               # Pure helpers (SEO, feeds, pagination, search, dates) + tests
+├── vite.config.ts               # Plugins, MDX options, prerender settings
+└── package.json
 ```
 
 ## Getting Started
@@ -130,7 +153,7 @@ vite-react-chakra-starter/
 
 ```bash
 # Clone or use template
-npx degit agustinusnathaniel/vite-react-chakra-starter <app_name>
+npx degit kingchun1991/vite-react-chakra-starter-blog <app_name>
 cd <app_name>
 
 # Install dependencies
@@ -239,19 +262,28 @@ Example: `import { Button } from '@/lib/components/ui/button'`
 - **Command**: `pnpm build`
 - **Output Directory**: `dist/client`
 
-The build is a fully static TanStack Start prerender (no server functions). Hosts serve files directly from `dist/client`; unknown paths return the static `404.html`, so no SPA rewrites are required.
+The build prerenders the site with TanStack Start: it starts at `/`, follows every internal link and writes one HTML file per page (`/blog/get-started` → `dist/client/blog/get-started.html`), plus `rss.xml` and `sitemap.xml`. A link to a missing page fails the build. Unknown URLs get the static `404.html`, so no SPA rewrites are needed.
 
-### Platform-Specific Configuration
+Before going live, set `url` in `src/site.config.ts` to your domain (canonical links, Open Graph tags, RSS and the sitemap use it) and update the `Sitemap` line in `public/robots.txt`.
 
-- **Vercel**: `vercel.json` - static output to `dist/client` with security headers
-- **Netlify**: `netlify.toml` - static output to `dist/client` with security headers
-- **Cloudflare Pages**: `wrangler.toml` - static output to `dist/client`
-- **Nixpacks**: `nixpacks.toml` - Container build configuration
+### Cloudflare Pages
 
-See platform-specific documentation:
-- [Vercel Static Deployments](https://vercel.com/docs/static-deployments)
-- [Netlify Deploys](https://docs.netlify.com/site-deploys/overview/)
-- [Cloudflare Pages](https://developers.cloudflare.com/pages/)
+Create a Pages project from the repository with build command `pnpm build` and output directory `dist/client` (also set in `wrangler.toml`), or deploy from your machine:
+
+```bash
+pnpm build
+pnpm dlx wrangler pages deploy dist/client
+```
+
+Security headers come from `public/_headers`.
+
+### Other hosts
+
+- **Vercel**: `vercel.json` (`cleanUrls` serves `/blog/foo` from `blog/foo.html`)
+- **Netlify**: `netlify.toml`
+- **Nixpacks**: `nixpacks.toml`
+
+The Content-Security-Policy in all three allows `https://giscus.app` for comments; remove it if you do not use giscus.
 
 ## Common Development Tasks
 
@@ -285,9 +317,17 @@ export const Route = createFileRoute('/about')({
 
 Edit `src/lib/styles/theme/index.ts` to customize Chakra UI tokens, colors, and design system values.
 
+## Adding a Post Component
+
+1. Create the component in `src/lib/components/mdx/` and give its root the `not-prose` class so the Markdown styles in `prose.tsx` leave it alone.
+2. Add it to the map in `src/lib/components/mdx/mdx-components.tsx`.
+3. Use it in any `.mdx` file without importing it.
+
 ## References
 
 - [Vite Documentation](https://vitejs.dev)
+- [MDX Documentation](https://mdxjs.com)
+- [TanStack Start Static Prerendering](https://tanstack.com/start/latest/docs/framework/react/static-prerendering)
 - [Chakra UI Documentation](https://chakra-ui.com/)
 - [TanStack Router Documentation](https://tanstack.com/router)
 - [TanStack Query Documentation](https://tanstack.com/query)
