@@ -11,15 +11,13 @@ import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import { Provider } from '@/lib/components/ui/provider';
 import { Layout } from '@/lib/layout';
 import { queryClient } from '@/lib/services/constants';
+import { buildSeo } from '@/lib/utils/seo';
+import { siteConfig } from '@/site.config';
 
 // fonts
 import '@fontsource-variable/plus-jakarta-sans';
 
-const title = 'Vite React Chakra Starter';
-const description = 'app starter template';
-const url = 'https://vite-react-chakra-starter.sznm.dev';
-const ogImgUrl =
-  'https://og.sznm.dev/api/generate?heading=vite-react-chakra-starter&text=React+vite+template+with+Chakra+UI+and+TypeScript+setup.&template=color';
+const { meta: defaultMeta } = buildSeo({ path: '/' });
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -41,21 +39,23 @@ export const Route = createRootRoute({
         href: '/manifest.webmanifest',
         rel: 'manifest',
       },
+      {
+        href: '/rss.xml',
+        rel: 'alternate',
+        title: `${siteConfig.title} RSS feed`,
+        type: 'application/rss+xml',
+      },
     ],
     meta: [
       {
-        title,
-      },
-      {
-        content: description,
-        name: 'description',
+        charSet: 'utf-8',
       },
       {
         content: 'width=device-width, initial-scale=1.0',
         name: 'viewport',
       },
       {
-        content: title,
+        content: siteConfig.title,
         name: 'application-name',
       },
       {
@@ -67,7 +67,7 @@ export const Route = createRootRoute({
         name: 'apple-mobile-web-app-status-bar-style',
       },
       {
-        content: title,
+        content: siteConfig.title,
         name: 'apple-mobile-web-app-title',
       },
       {
@@ -82,53 +82,15 @@ export const Route = createRootRoute({
         content: '#FFFFFF',
         name: 'theme-color',
       },
-      {
-        content: 'website',
-        name: 'og:type',
-      },
-      {
-        content: url,
-        name: 'og:url',
-      },
-      {
-        content: title,
-        name: 'og:title',
-      },
-      {
-        content: description,
-        name: 'og:description',
-      },
-      {
-        content: ogImgUrl,
-        name: 'og:image',
-      },
-      {
-        content: 'summary_large_image',
-        name: 'twitter:card',
-      },
-      {
-        content: url,
-        name: 'twitter:url',
-      },
-      {
-        content: title,
-        name: 'twitter:title',
-      },
-      {
-        content: description,
-        name: 'twitter:description',
-      },
-      {
-        content: ogImgUrl,
-        name: 'twitter:image',
-      },
+      // Defaults; each route's head() overrides them.
+      ...defaultMeta,
     ],
   }),
 });
 
 function RootComponent() {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={siteConfig.language} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

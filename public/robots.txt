@@ -2,5 +2,5 @@
 User-agent: *
 Allow: /
 
-# Host
-Host: https://vite-react-chakra-starter.sznm.dev
+# Update the domain to match `url` in src/site.config.ts
+Sitemap: https://vite-react-chakra-starter-blog.pages.dev/sitemap.xml

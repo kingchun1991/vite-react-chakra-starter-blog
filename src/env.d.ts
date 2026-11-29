@@ -1,4 +1,5 @@
 /// <reference types="vite-plus/client" />
+/// <reference types="mdx" />
 
 type ImportMetaEnvAugmented =
   import('@julr/vite-plugin-validate-env').ImportMetaEnvAugmented<

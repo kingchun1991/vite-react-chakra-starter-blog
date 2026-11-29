@@ -1,0 +1,74 @@
+---
+title: 'Deploy to Cloudflare Pages'
+publishedAt: '2026-11-29'
+summary: 'The build is plain static files. Here is how to publish it on Cloudflare Pages, Netlify or Vercel.'
+categories: ['Guide']
+author: 'Frank O'
+tags: ['Cloudflare', 'Deployment', 'Vite']
+draft: false
+---
+
+`pnpm build` prerenders every page of the blog to HTML in `dist/client`. There is no server to run: upload that folder to any static host.
+
+<TableOfContents>
+
+- [What the build produces](#what-the-build-produces)
+- [Cloudflare Pages](#cloudflare-pages)
+- [Netlify and Vercel](#netlify-and-vercel)
+- [Before you go live](#before-you-go-live)
+
+</TableOfContents>
+
+## What the build produces
+
+```mermaid
+graph LR
+    A[content/blog/*.mdx] --> B[vite build]
+    B --> C[Prerender every linked page]
+    C --> D[dist/client]
+    D --> E[Static host]
+```
+
+The prerender step starts at `/`, follows every internal link and writes one HTML file per page:
+
+| URL                 | File                                 |
+| ------------------- | ------------------------------------ |
+| `/`                 | `dist/client/index.html`             |
+| `/blog`             | `dist/client/blog.html`              |
+| `/blog/get-started` | `dist/client/blog/get-started.html`  |
+| `/tags/vite`        | `dist/client/tags/vite.html`         |
+| `/rss.xml`          | `dist/client/rss.xml`                |
+
+A link to a page that does not exist fails the build, so broken internal links never reach production.
+
+## Cloudflare Pages
+
+The repository already contains `wrangler.toml` with `pages_build_output_dir = "./dist/client"`.
+
+**With Git integration** (recommended): in the Cloudflare dashboard, create a Pages project from the repository and use
+
+- Build command: `pnpm build`
+- Build output directory: `dist/client`
+
+**From your machine** with Wrangler:
+
+```bash
+pnpm build
+pnpm dlx wrangler pages deploy dist/client
+```
+
+Cloudflare Pages serves `blog/get-started.html` at `/blog/get-started`, applies the security headers in `public/_headers` and shows `public/404.html` for unknown URLs.
+
+## Netlify and Vercel
+
+`netlify.toml` and `vercel.json` are set up as well. Both publish `dist/client`; Vercel needs `cleanUrls` (already set) to serve pages without the `.html` extension.
+
+## Before you go live
+
+> [!IMPORTANT]
+> Set `url` in `src/site.config.ts` to your production domain. Canonical links, Open Graph tags, the RSS feed and the sitemap are built from it.
+
+1. Update the title, description and author in `src/site.config.ts`.
+2. Replace `public/images/avatar.png` and the favicons.
+3. Point the `Sitemap` line in `public/robots.txt` at your domain.
+4. Optional: turn on comments by filling in `giscus` in `src/site.config.ts`.

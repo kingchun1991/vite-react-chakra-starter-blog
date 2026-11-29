@@ -1,4 +1,4 @@
-import { Box, Flex } from '@chakra-ui/react';
+import { Box, Container, Flex } from '@chakra-ui/react';
 import type { ReactNode } from 'react';
 
 import { Footer } from './components/footer';
@@ -9,13 +9,11 @@ type LayoutProps = {
 };
 
 export const Layout = ({ children }: LayoutProps) => (
-  <Box margin="0 auto" maxWidth={800} transition="0.5s ease-out">
-    <Flex margin="8" minHeight="90vh" wrap="wrap">
-      <Header />
-      <Box as="main" marginY={22} width="full">
-        {children}
-      </Box>
-      <Footer />
-    </Flex>
-  </Box>
+  <Flex direction="column" minHeight="100dvh">
+    <Header />
+    <Box as="main" flex="1" paddingY={{ base: '8', md: '12' }}>
+      <Container maxWidth="5xl">{children}</Container>
+    </Box>
+    <Footer />
+  </Flex>
 );

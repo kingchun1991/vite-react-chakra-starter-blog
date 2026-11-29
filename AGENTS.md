@@ -4,7 +4,7 @@ This document provides a mental model of the system architecture for AI IDE agen
 
 ## Mental Model
 
-This is a **starter template** for React applications. The codebase is intentionally minimal and serves as a foundation that developers extend. The architecture follows a clear separation of concerns with file-based routing, component composition, and centralized configuration.
+This is a **starter template** for MDX blogs built with React, Vite, TanStack Start and Chakra UI, prerendered to static HTML. The codebase is intentionally minimal and serves as a foundation that developers extend. The architecture follows a clear separation of concerns with file-based routing, component composition, and centralized configuration.
 
 ### Core Architecture Principles
 
@@ -185,6 +185,46 @@ pages/
 - Test files
 
 **Note**: Only utilities are included in test coverage configuration.
+
+### Blog Content (`content/`, `plugins/`, `src/lib/content/`)
+
+**Responsibility**: Turning MDX files into pages, lists, search and feeds
+
+**Flow**:
+```
+content/blog/<slug>.mdx
+  → plugins/blog-content.ts (Vite plugin, build time)
+      <slug>.mdx         → React component (@mdx-js/rollup)
+      <slug>.mdx?meta    → validated frontmatter + reading time
+      <slug>.mdx?search  → plain text for search
+  → src/lib/content/posts.ts (import.meta.glob)
+      allPosts, allTags, getPost, loadPostContent
+  → routes (/blog, /blog/$slug, /tags/$tag, /rss.xml, /sitemap.xml)
+```
+
+**Key Files**:
+- `src/site.config.ts`: Site title, production URL, author, navigation, giscus
+- `plugins/blog-content.ts`: Frontmatter schema (zod), `?meta`/`?search` modules
+- `plugins/remark-github-alerts.ts`: `> [!NOTE]` blockquotes → `<Alert>`
+- `src/lib/content/types.ts`: Types of the generated modules (mirrors the plugin)
+- `src/lib/components/mdx/mdx-components.tsx`: Components available in MDX
+- `src/lib/components/mdx/prose.tsx`: Markdown typography (skips `.not-prose`)
+
+**Safe to modify**:
+- Posts in `content/blog/` and the About page
+- `src/site.config.ts` values
+- Adding MDX components (add to the map; give the root `className="not-prose"`)
+- Frontmatter fields (update the zod schema, the plugin's types and `types.ts` together)
+
+**Risky to modify**:
+- `loadPostContent` caching: the post route loader awaits it so `use()` does not suspend
+- Prerender settings in `vite.config.ts` (`crawlLinks`, `autoSubfolderIndex: false`, entry pages)
+- Moving `content/`: the globs use root-absolute paths (`/content/blog/*.mdx`)
+
+**Invariants**:
+- The URL slug is the file name; frontmatter has no `slug`
+- Post bodies are never imported eagerly (that would put every post in the main bundle)
+- Drafts appear in dev only
 
 ## Safe vs Risky Areas
 
@@ -420,6 +460,22 @@ import { Button } from '../../../lib/components/ui/button';
 **Why**: UI components and generated files are excluded
 
 **Solution**: Check `biome.json` `files.includes` before applying fixes
+
+### 7. Route Option Order
+
+**Pitfall**: Sorting `createFileRoute` options alphabetically
+
+**Why**: TanStack Router infers `loaderData` from `loader`, so `loader` must come before `head` and `component`. Biome's `useSortedKeys` is turned off for `src/routes/**` for this reason.
+
+**Solution**: Keep the order `loader`, `head`, `component`
+
+### 8. Prerendering Only Follows Links
+
+**Pitfall**: Adding a page that nothing links to
+
+**Why**: The build crawls from `/` (plus `/rss.xml`, `/sitemap.xml`); unlinked pages are not prerendered, and a link to a missing page fails the build
+
+**Solution**: Link new pages from the navigation or another page, or add them to `PRERENDER_ENTRY_PAGES` in `vite.config.ts`
 
 ## AI IDE Specific Notes
 
