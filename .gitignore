@@ -24,3 +24,6 @@ coverage/
 
 .tanstack
 .vitest/
+
+# Wrangler local state
+.wrangler

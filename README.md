@@ -266,14 +266,18 @@ The build prerenders the site with TanStack Start: it starts at `/`, follows eve
 
 Before going live, set `url` in `src/site.config.ts` to your domain (canonical links, Open Graph tags, RSS and the sitemap use it) and update the `Sitemap` line in `public/robots.txt`.
 
-### Cloudflare Pages
+### Cloudflare
 
-Create a Pages project from the repository with build command `pnpm build` and output directory `dist/client` (also set in `wrangler.toml`), or deploy from your machine:
+`wrangler.toml` deploys `dist/client` as a Worker with static assets. Create a Worker from the repository with build command `pnpm build` and deploy command `npx wrangler deploy`, or deploy from your machine:
 
 ```bash
 pnpm build
-pnpm dlx wrangler pages deploy dist/client
+pnpm dlx wrangler deploy
 ```
+
+For Cloudflare Pages instead, create a Pages project with build command `pnpm build` and output directory `dist/client` (Pages ignores `wrangler.toml`), or run `pnpm dlx wrangler pages deploy dist/client`.
+
+Keep `.nvmrc` equal to `devEngines.runtime.version` in `package.json`. Cloudflare installs the Node version from `.nvmrc`, and npm (so `npx wrangler deploy`) refuses to run on any other version.
 
 Security headers come from `public/_headers`.
 

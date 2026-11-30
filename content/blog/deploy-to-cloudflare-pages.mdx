@@ -1,7 +1,7 @@
 ---
-title: 'Deploy to Cloudflare Pages'
+title: 'Deploy to Cloudflare'
 publishedAt: '2026-11-29'
-summary: 'The build is plain static files. Here is how to publish it on Cloudflare Pages, Netlify or Vercel.'
+summary: 'The build is plain static files. Here is how to publish it on Cloudflare, Netlify or Vercel.'
 categories: ['Guide']
 author: 'Frank O'
 tags: ['Cloudflare', 'Deployment', 'Vite']
@@ -13,7 +13,7 @@ draft: false
 <TableOfContents>
 
 - [What the build produces](#what-the-build-produces)
-- [Cloudflare Pages](#cloudflare-pages)
+- [Cloudflare](#cloudflare)
 - [Netlify and Vercel](#netlify-and-vercel)
 - [Before you go live](#before-you-go-live)
 
@@ -41,23 +41,28 @@ The prerender step starts at `/`, follows every internal link and writes one HTM
 
 A link to a page that does not exist fails the build, so broken internal links never reach production.
 
-## Cloudflare Pages
+## Cloudflare
 
-The repository already contains `wrangler.toml` with `pages_build_output_dir = "./dist/client"`.
+The repository already contains `wrangler.toml`, which deploys `dist/client` as a Worker with static assets.
 
-**With Git integration** (recommended): in the Cloudflare dashboard, create a Pages project from the repository and use
+**With Git integration** (recommended): in the Cloudflare dashboard, create a Worker from the repository and use
 
 - Build command: `pnpm build`
-- Build output directory: `dist/client`
+- Deploy command: `npx wrangler deploy`
 
 **From your machine** with Wrangler:
 
 ```bash
 pnpm build
-pnpm dlx wrangler pages deploy dist/client
+pnpm dlx wrangler deploy
 ```
 
-Cloudflare Pages serves `blog/get-started.html` at `/blog/get-started`, applies the security headers in `public/_headers` and shows `public/404.html` for unknown URLs.
+Cloudflare serves `blog/get-started.html` at `/blog/get-started`, applies the security headers in `public/_headers` and shows `404.html` for unknown URLs.
+
+Prefer Cloudflare Pages? Create a Pages project with build command `pnpm build` and output directory `dist/client`, or run `pnpm dlx wrangler pages deploy dist/client`. Pages ignores `wrangler.toml`.
+
+> [!WARNING]
+> Keep `.nvmrc` equal to `devEngines.runtime.version` in `package.json`. Cloudflare installs the Node version in `.nvmrc`, and npm, so `npx wrangler deploy`, stops with `EBADDEVENGINES` on any other version.
 
 ## Netlify and Vercel
 
